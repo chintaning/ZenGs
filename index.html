@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZenGs: sharp tools from a motion studio</title>
+<meta name="description" content="I’m trying to build ZenGs into a graphic and motion studio. Until then, here are the little Mac tools I built along the way.">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* Editing-suite colours */
+:root{--bg:#101113;--panel:#17181b;--line:#292b30;--light:#e4e4e4;--muted:#9a9da3;--play:#4c9dff;--bar:104px;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--light);font:400 17px/1.6 'Poppins',system-ui,sans-serif;padding-bottom:var(--bar)}
+h1{font-family:'Futura','Century Gothic','Avenir Next',system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em}
+h2{font-family:'Young Serif',Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.015em}
+a{color:inherit}
+a:focus-visible{outline:2px solid var(--play);outline-offset:3px}
+.wrap{width:min(1080px,90%);margin:auto}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+nav svg{width:24px}
+nav div{display:flex;gap:24px;align-items:center}
+nav a{text-decoration:none}
+/* Download button: its text, link and colour follow the current app */
+nav #dl{display:inline-block;padding:6px 14px;border-radius:4px;corner-shape:squircle;color:#111;font-weight:500;font-size:.9rem}
+nav #dl[hidden]{display:none}
+nav{min-height:62px}
+.hero,.app,#studio,footer{min-height:calc(100vh - var(--bar));display:flex;align-items:center;padding:60px 0;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:40px}
+h1{font-size:clamp(2.6rem,6.5vw,5rem)}
+h2{font-size:clamp(2.2rem,4.9vw,3.6rem);margin-bottom:12px}
+.hero p,#studio p{color:var(--muted);max-width:52ch;margin:22px 0 30px}
+.hero svg{width:100%;max-width:280px;justify-self:center}
+.button{display:inline-block;background:var(--light);color:var(--bg);padding:11px 22px;border-radius:5px;corner-shape:squircle;text-decoration:none;font-weight:500}
+.button.ghost{background:transparent;color:var(--light);border:1px solid var(--line)}
+.button.ghost:hover{border-color:var(--light)}
+.button.icon{display:inline-flex;align-items:center;justify-content:center;padding:11px;line-height:0}
+.button.icon svg{width:24px;height:24px;display:block}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.app .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:50px;align-items:center}
+.lead{font-size:1.2rem;margin-bottom:18px}
+ul{list-style:none;color:var(--muted);margin-bottom:28px}
+li{border-left:3px solid var(--accent);padding-left:12px;margin-bottom:8px}
+.version{color:var(--muted);margin-left:16px;font-size:.95rem}
+/* "Preview monitor": swap the icon for a screenshot or screen recording */
+.tile{aspect-ratio:16/10;display:grid;place-items:center;border-radius:6px;corner-shape:squircle;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 68%),#08090a;border:1px solid var(--line);border-right:4px solid var(--accent);
+  font:700 clamp(3.5rem,9vw,7rem) 'Futura','Century Gothic','Avenir Next',sans-serif;color:var(--accent)}
+footer .wrap p{color:var(--muted);margin-top:40px;font-size:.9rem}
+footer h2{margin-bottom:24px}
+
+/* The timeline docked at the bottom */
+.timeline{position:fixed;left:0;right:0;bottom:0;height:var(--bar);background:var(--panel);border-top:1px solid var(--line);padding:0 12px}
+.lane{position:relative;height:100%}
+.ruler{height:28px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12px) bottom/100% 8px no-repeat}
+.clips{display:flex;gap:2px;height:56px;margin-top:8px}
+.clips a{flex:1;min-width:0;display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap;text-decoration:none;
+  font-size:.82rem;font-weight:500;color:#111;background:var(--c);border-radius:3px;corner-shape:squircle;opacity:.55}
+.clips a.on{opacity:1}
+#head{position:absolute;top:4px;bottom:6px;left:0;width:2px;background:var(--play)}
+#head::before{content:"";position:absolute;left:-6px;border:7px solid transparent;border-top:10px solid var(--play)}
+
+@media (max-width:760px){
+  .hero,.app .wrap{grid-template-columns:1fr}
+  .hero svg{max-width:150px;order:-1}
+  .clips a{font-size:0;padding:0}
+  nav div a{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Floating top bar: stays near the top of the screen while you scroll */
+nav{position:sticky;top:12px;z-index:10;margin-top:12px;padding:12px 20px;background:rgba(23,24,27,.85);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:8px;corner-shape:squircle}
+html{scroll-padding-top:80px}   /* stops the bar covering a section you jump to */
+
+/* Hero is now text only */
+.hero{grid-template-columns:1fr;align-content:center}
+h1{max-width:14ch;font-size:clamp(2.8rem,8vw,6.2rem)}
+/* Centre the small logo: removes the text gap that sat under it */
+nav>a{display:flex;align-items:center}
+nav>a svg{display:block;height:32px}
+</style>
+<style>
+/* GSAP motion helpers */
+nav #dl{overflow:hidden}
+#dl span{display:block}
+.tile{position:relative;overflow:hidden}
+.tile-icon{width:clamp(128px,34%,196px);height:auto;aspect-ratio:1;display:block;object-fit:contain;filter:drop-shadow(0 18px 36px rgba(0,0,0,.5));user-select:none}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+<style>
+/* Smoother timeline: the playhead and clips ease instead of jumping */
+#head{transition:left .25s cubic-bezier(.22,1,.36,1)}
+.clips a{transition:opacity .4s}
+.tile b{font:inherit;display:block}
+@media (prefers-reduced-motion:reduce){#head,.clips a{transition:none}}
+</style>
+<style>
+/* Frosted timeline, same recipe as the top bar */
+.timeline{background:rgba(23,24,27,.85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:10}
+</style>
+<style>
+/* Hover and press feedback on buttons */
+.button{transition:translate .25s ease,scale .15s ease}
+.button:hover{translate:0 -3px}
+.button:active{scale:.97}
+@media (prefers-reduced-motion:reduce){.button{transition:none}.button:hover,.button:active{translate:none;scale:none}}
+</style>
+</head>
+<body>
+
+<!-- The logo is stored once here and reused below -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 27.857 37.696">
+    <path fill="#d6d6d6" d="M9.351 32.349 17.606 22.618 27.442 37.696H0L18.506 5.347 11.524 13.194 3.027 0H27.857Z"/>
+    <path fill="#e4e4e4" d="M27.857 0 0 37.696 18.506 5.347 11.524 13.194 3.027 0Z"/>
+  </symbol>
+</svg>
+
+<nav class="wrap">
+  <a href="#" aria-label="ZenGs home"><svg viewBox="0 0 27.857 37.696"><use href="#logo"/></svg></a>
+  <div><a href="#apps">Apps</a><a href="#studio">Studio</a><a href="#contact">Contact</a><a id="dl" hidden></a></div>
+</nav>
+
+<header class="hero wrap" id="intro">
+  <div>
+    <h1>Sharp tools from a motion studio.</h1>
+    <p>I’m trying to build ZenGs into a graphic and motion studio. Until then, here are the little Mac tools I built along the way.</p>
+    <a class="button" href="#apps">See the apps</a>
+  </div>
+</header>
+
+<main>
+<div id="apps">
+  <section class="app" id="DropItHere" style="--accent:#6cb8ff">
+    <div class="wrap">
+      <div>
+        <h2>DropItHere</h2>
+        <p class="lead">A floating pocket for your Mac.</p>
+        <ul><li>Park files on a shelf that follows you across Spaces</li><li>Convert images and video on the spot</li><li>Save web videos you have the rights to use</li></ul>
+        <a class="button" href="https://chintaning.github.io/DropItHere/">Visit DropItHere</a><span class="version">v1.3</span>
+      </div>
+      <div class="tile"><img class="tile-icon" src="./assets/dropithere-icon.png" alt="DropItHere app icon" width="512" height="512" loading="lazy"></div>
+    </div>
+  </section>
+  <section class="app" id="Peekable" style="--accent:#b69cff">
+    <div class="wrap">
+      <div>
+        <h2>Peekable</h2>
+        <p class="lead">Look inside folders and archives without extracting.</p>
+        <ul><li>Browse folder trees in a floating panel</li><li>Open .zip, .tar, .iso and nested archives</li><li>Drag out only what you need</li></ul>
+        <a class="button" href="https://github.com/chintaning/Peekable">View Peekable on GitHub</a><span class="version">v1.3.2</span>
+      </div>
+      <div class="tile"><img class="tile-icon" src="./assets/peekable-icon.png" alt="Peekable app icon" width="512" height="512" loading="lazy"></div>
+    </div>
+  </section>
+  <section class="app" id="HexIt" style="--accent:#ff8fab">
+    <div class="wrap">
+      <div>
+        <h2>HexIt</h2>
+        <p class="lead">Brand colours and fonts, one click away.</p>
+        <ul><li>Pick any colour on screen with ⇧⌘C</li><li>Keep palettes and font previews per brand</li><li>Export to CSS or SwiftUI</li></ul>
+        <a class="button" href="https://github.com/chintaning/HexIt">View HexIt on GitHub</a><span class="version">v1.0.1</span>
+      </div>
+      <div class="tile"><img class="tile-icon" src="./assets/hexit-icon.png" alt="HexIt app icon" width="512" height="512" loading="lazy"></div>
+    </div>
+  </section>
+  <section class="app" id="ZeroIn" style="--accent:#ffc466">
+    <div class="wrap">
+      <div>
+        <h2>ZeroIn</h2>
+        <p class="lead">Focus timer and tasks in your menu bar.</p>
+        <ul><li>Pomodoro and stopwatch modes</li><li>Projects on a Kanban board with your own statuses</li><li>Time history you can export</li></ul>
+        <a class="button" href="https://github.com/chintaning/ZeroIn">View ZeroIn on GitHub</a><span class="version">v1.0.4</span>
+      </div>
+      <div class="tile"><img class="tile-icon" src="./assets/zeroin-icon.png" alt="ZeroIn app icon" width="512" height="512" loading="lazy"></div>
+    </div>
+  </section>
+  <section class="app" id="SortItOut" style="--accent:#6fdcb5">
+    <div class="wrap">
+      <div>
+        <h2>SortItOut</h2>
+        <p class="lead">Set up project folders and file assets into them.</p>
+        <ul><li>Create folder structures from reusable blueprints</li><li>Drop files to sort into footage, audio, graphics and references</li><li>Runs fully on your Mac, with undo</li></ul>
+        <a class="button" href="https://github.com/chintaning/SortItOut">View SortItOut on GitHub</a><span class="version">v1.0.0</span>
+      </div>
+      <div class="tile"><img class="tile-icon" src="./assets/sortitout-icon.png" alt="SortItOut app icon" width="512" height="512" loading="lazy"></div>
+    </div>
+  </section>
+</div>
+
+<section id="studio" class="wrap">
+  <h2>Design, motion, and the tools in between.</h2>
+  <p>Graphic design and video are the day job. The apps come from the friction of that work: messy downloads, lost hex codes, and project folders built by hand. All of them need macOS 14 or later.</p>
+</section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2>Found a bug or have a project?</h2>
+    <!-- Swap this link for mailto:you@example.com when you have a studio email -->
+    <div class="actions">
+      <a class="button" href="https://github.com/chintaning">Find us on GitHub</a>
+      <a class="button ghost icon" href="https://www.instagram.com/stayzengs" target="_blank" rel="noopener noreferrer" aria-label="ZenGs on Instagram" title="@stayzengs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+    </div>
+    <p>ZenGs, 2026</p>
+  </div>
+</footer>
+
+<div class="timeline"><div class="lane"><div class="ruler"></div><div class="clips"><a href="#intro" style="--c:#d6d6d6" aria-label="Intro">Intro</a><a href="#DropItHere" style="--c:#6cb8ff" aria-label="DropItHere">DropItHere</a><a href="#Peekable" style="--c:#b69cff" aria-label="Peekable">Peekable</a><a href="#HexIt" style="--c:#ff8fab" aria-label="HexIt">HexIt</a><a href="#ZeroIn" style="--c:#ffc466" aria-label="ZeroIn">ZeroIn</a><a href="#SortItOut" style="--c:#6fdcb5" aria-label="SortItOut">SortItOut</a><a href="#studio" style="--c:#d6d6d6" aria-label="Studio">Studio</a><a href="#contact" style="--c:#d6d6d6" aria-label="Contact">Contact</a></div><div id="head"></div></div></div>
+<script>
+// Motion is on only if GSAP loaded and the visitor has not asked for less movement
+const motion = window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Roll the old button label up and the new one in from below
+function swapLabel(button, text) {
+  if (button.dataset.text === text) return;   // nothing changed
+  button.dataset.text = text;
+  let span = button.querySelector('span');
+  if (!span) { span = document.createElement('span'); button.append(span); }
+  if (!motion) { span.textContent = text; return; }
+  gsap.killTweensOf(span);
+  gsap.timeline()
+    .to(span, {yPercent: -110, duration: span.textContent ? 0.15 : 0, ease: 'power2.in'})
+    .call(() => { span.textContent = text; })
+    .fromTo(span, {yPercent: 110}, {yPercent: 0, duration: 0.3, ease: 'expo.out', immediateRender: false});
+}
+
+// Move the playhead, download button and highlighted clip as the page scrolls
+const links = [...document.querySelectorAll('.clips a')];
+const sections = links.map(a => document.getElementById(a.hash.slice(1)));
+function update() {
+  // Find the section sitting in the middle of the screen
+  const mid = scrollY + innerHeight / 2;
+  let i = 0;
+  sections.forEach((s, n) => { if (s.getBoundingClientRect().top + scrollY <= mid) i = n; });
+  const end = document.documentElement.scrollHeight - innerHeight;
+  const progress = end > 0 ? Math.min(1, scrollY / end) : 0;   // 0 = top, 1 = bottom
+  if (progress > 0.995) i = sections.length - 1;
+  links.forEach((a, n) => a.classList.toggle('on', n === i));
+  document.getElementById('head').style.left = `calc(${progress * 100}% - ${progress * 2}px)`;
+  // Show a download button only while an app is on screen
+  const dl = document.getElementById('dl');
+  const app = sections[i].classList.contains('app') ? sections[i].id : null;
+  dl.hidden = !app;
+  if (app) {
+    swapLabel(dl, `Download ${app}`);
+    // GitHub's address for an app's newest release
+    dl.href = `https://github.com/chintaning/${app}/releases/latest`;
+    dl.style.background = links[i].style.getPropertyValue('--c');
+  }
+}
+addEventListener('scroll', update, {passive: true});
+addEventListener('resize', update);
+update();
+
+if (motion && window.ScrollTrigger && window.SplitText) {
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+  // Shared "feel": change these two to make everything faster or slower
+  gsap.defaults({duration: 1, ease: 'power3.out'});
+  // Play when an element scrolls into view, rewind when you scroll back above it
+  const onView = el => ({trigger: el, start: 'top 78%', toggleActions: 'play none none reverse'});
+
+  document.fonts.ready.then(() => {
+    // Headline: whole words rise 30px and fade in, one after another
+    SplitText.create('h1', {type: 'words', autoSplit: true,
+      onSplit: s => gsap.from(s.words, {y: 30, autoAlpha: 0, duration: 1, stagger: 0.12})});
+
+    // App names and section titles: same word-by-word rise
+    document.querySelectorAll('h2').forEach(title => {
+      SplitText.create(title, {type: 'words', autoSplit: true,
+        onSplit: s => gsap.from(s.words, {y: 30, autoAlpha: 0, duration: 1, stagger: 0.12, scrollTrigger: onView(title)})});
+    });
+  });
+
+  // App icons: soft focus-in reveal on the monitor panel, then icon settles with a gentle float
+  document.querySelectorAll('.tile').forEach(tile => {
+    const icon = tile.querySelector('.tile-icon') || document.createElement('b');
+    if (icon.tagName === 'B') icon.textContent = tile.textContent.trim();
+    tile.replaceChildren(icon);
+    gsap.timeline({scrollTrigger: onView(tile)})
+      .from(tile, {scale: 0.92, autoAlpha: 0, filter: 'blur(8px)', duration: 0.9, ease: 'power3.out', clearProps: 'filter'})
+      .from(icon, {scale: 0.78, y: 20, autoAlpha: 0, duration: 0.85, ease: 'back.out(1.4)'}, '-=0.55');
+    // A very slow float so the icon never feels frozen
+    gsap.to(icon, {yPercent: -5, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1});
+  });
+}
+
+// Extra motion for everything that is not a heading
+if (motion && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Both bars slide into place when the page opens
+  gsap.from('nav', {y: -30, autoAlpha: 0, clearProps: 'transform'});
+  gsap.from('.clips a', {y: 60, stagger: 0.06, delay: 0.2, clearProps: 'transform'});
+
+  // In each section, text, bullets and buttons rise 30px one after another
+  document.querySelectorAll('.hero, .app, #studio, footer').forEach(section => {
+    const items = section.querySelectorAll('.lead, li, p:not(.lead), .button, .version');
+    gsap.from(items, {y: 30, autoAlpha: 0, stagger: 0.1,
+      delay: section.matches('.hero') ? 0.5 : 0.15,
+      scrollTrigger: {trigger: section, start: 'top 65%', toggleActions: 'play none none reverse'}});
+  });
+
+  // Previews drift gently against the scroll (desktop only)
+  gsap.matchMedia().add('(min-width: 761px)', () => {
+    document.querySelectorAll('.tile').forEach(tile => {
+      gsap.fromTo(tile, {y: 40}, {y: -40, ease: 'none',
+        scrollTrigger: {trigger: tile.closest('.app'), start: 'top bottom', end: 'bottom top', scrub: 1}});
+    });
+  });
+}
+</script>
+</body>
+</html>
