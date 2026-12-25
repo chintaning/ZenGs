@@ -34,7 +34,6 @@ nav{min-height:62px}
 h1{font-size:clamp(2.6rem,6.5vw,5rem)}
 h2{font-size:clamp(2.2rem,4.9vw,3.6rem);margin-bottom:12px}
 .hero p,#studio p{color:var(--muted);max-width:52ch;margin:22px 0 30px}
-.hero p{margin-top:42px}
 .hero svg{width:100%;max-width:280px;justify-self:center}
 .button{display:inline-block;background:var(--light);color:var(--bg);padding:11px 22px;border-radius:5px;corner-shape:squircle;text-decoration:none;font-weight:500}
 .button.ghost{background:transparent;color:var(--light);border:1px solid var(--line)}
@@ -79,14 +78,10 @@ html{scroll-padding-top:80px}   /* stops the bar covering a section you jump to 
 
 /* Hero is now text only */
 .hero{grid-template-columns:1fr;align-content:center}
-h1{max-width:15ch;font-size:clamp(2.8rem,8vw,6.2rem)}
-.studio-edit{position:relative;display:inline-block;white-space:nowrap}
-.studio-word{color:var(--light)}
-.hand-strike{position:absolute;left:-13%;right:-13%;top:50%;width:126%;height:.56em;transform:translateY(-44%) rotate(-2deg);color:var(--play);pointer-events:none;overflow:visible}
-.studio-note{position:absolute;right:0;top:92%;font-family:'Young Serif',Georgia,serif;font-weight:400;font-size:.34em;line-height:1;letter-spacing:0;color:var(--light);transform:rotate(-2deg);white-space:nowrap;pointer-events:none}
+h1{max-width:17ch;font-size:clamp(2.4rem,6.2vw,4.6rem)}
 /* Centre the small logo: removes the text gap that sat under it */
-nav>a{display:flex;align-items:center}
-nav>a svg{display:block;height:32px}
+nav>a{display:flex;align-items:center;font-family:'Futura','Century Gothic','Avenir Next',system-ui,sans-serif;font-weight:500;font-size:1.4rem;letter-spacing:-.01em}
+nav>a svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;height:32px;width:auto}
 </style>
 <style>
 /* GSAP motion helpers */
@@ -128,13 +123,13 @@ nav #dl{overflow:hidden}
 </svg>
 
 <nav class="wrap">
-  <a href="#" aria-label="ZenGs home"><svg viewBox="0 0 27.857 37.696"><use href="#logo"/></svg></a>
+  <a href="#" aria-label="ZenGs home"><svg viewBox="0 0 27.857 37.696"><use href="#logo"/></svg><span>ZenGs</span></a>
   <div><a href="#apps">Apps</a><a href="#studio">Studio</a><a href="#contact">Contact</a><a id="dl" hidden></a></div>
 </nav>
 
 <header class="hero wrap" id="intro">
   <div>
-    <h1>Sharp tools from a motion <span class="studio-edit"><span class="studio-word">studio</span><svg class="hand-strike" viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true"><path d="M2 28 C 52 15, 118 29, 218 13" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/></svg><span class="studio-note">enthusiast</span></span>.</h1>
+    <h1>Mac utilities from a creative, for creatives.</h1>
     <p>I’m trying to build ZenGs into a graphic and motion studio. Until then, here are the little Mac tools I built along the way.</p>
     <a class="button" href="#apps">See the apps</a>
   </div>
@@ -273,18 +268,8 @@ if (motion && window.ScrollTrigger && window.SplitText) {
 
   document.fonts.ready.then(() => {
     // Headline: whole words rise 30px and fade in, one after another
-    SplitText.create('h1', {type: 'words', ignore: '.studio-edit', autoSplit: true,
+    SplitText.create('h1', {type: 'words', autoSplit: true,
       onSplit: s => gsap.from(s.words, {y: 30, autoAlpha: 0, duration: 1, stagger: 0.12})});
-
-    // Hand-drawn strike draws across "studio", then "enthusiast" pops in underneath
-    const strikePaths = document.querySelectorAll('.hand-strike path');
-    strikePaths.forEach(p => {
-      const len = p.getTotalLength();
-      gsap.set(p, {strokeDasharray: len, strokeDashoffset: len});
-    });
-    gsap.timeline({delay: 0.75})
-      .to(strikePaths, {strokeDashoffset: 0, duration: 0.45, stagger: 0.12, ease: 'power2.inOut'})
-      .from('.studio-note', {y: -8, autoAlpha: 0, rotation: -6, duration: 0.45, ease: 'back.out(1.8)'}, '-=0.1');
 
     // App names and section titles: same word-by-word rise
     document.querySelectorAll('h2').forEach(title => {
