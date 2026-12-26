@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZenGs — Split View</title>
+<meta name="description" content="I’m trying to build ZenGs into a graphic and motion studio. Until then, here are the little Mac tools I built along the way.">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--k:36.95vh;--left-bg:#0f0f0f;--right-bg:#111111;--light:#e4e4e4;--muted:#a9acb3;--line:#292b30}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--right-bg);color:var(--light);font:400 17px/1.6 'Poppins',system-ui,sans-serif}
+h2{font:500 clamp(2rem,4vw,3.4rem)/1.08 'Futura','Century Gothic','Avenir Next',system-ui,sans-serif;letter-spacing:-.02em}
+h2.app{font-family:'Young Serif',Georgia,serif;font-weight:400;letter-spacing:-.015em}
+
+/* Diagonal background cut matching the logo's own angle */
+#bg{position:fixed;inset:0;background:var(--left-bg);
+  clip-path:polygon(0 0,calc(50% + var(--k)) 0,calc(50% - var(--k)) 100%,0 100%)}
+
+/* The two scrolling halves, clipped along the same diagonal */
+.half{position:fixed;inset:0;overflow:hidden}
+#left{clip-path:polygon(0 0,calc(50% + var(--k)) 0,calc(50% - var(--k)) 100%,0 100%)}
+#right{clip-path:polygon(calc(50% + var(--k)) 0,100% 0,100% 100%,calc(50% - var(--k)) 100%)}
+
+/* Centered logo split across BOTH clipped panels — locked vertically at dead center, sliding strictly horizontally from behind the diagonal seam */
+.logo-half{position:fixed;left:50%;top:50%;translate:-50% -50%;height:22vh;z-index:2;pointer-events:none;will-change:transform}
+#left .logo-half{animation:logo-emerge-left 1s cubic-bezier(.22,1,.36,1) .12s both}
+#right .logo-half{animation:logo-emerge-right 1s cubic-bezier(.22,1,.36,1) .12s both}
+@keyframes logo-emerge-left{
+  from{transform:translate(100%,100%)}
+  to{transform:translate(0,0)}
+}
+@keyframes logo-emerge-right{
+  from{transform:translate(-100%,-100%)}
+  to{transform:translate(0,0)}
+}
+
+/* Minimal scroll cue on the opening slide */
+#cue{position:fixed;left:50%;bottom:26px;translate:-50% 0;z-index:4;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);pointer-events:none;transition:opacity .4s ease;animation:cue-fade .8s ease .9s both}
+#cue.hide{opacity:0}
+@keyframes cue-fade{from{opacity:0;translate:-50% 8px}to{opacity:.85;translate:-50% 0}}
+
+.item{position:absolute;top:50%;translate:-50% -50%;will-change:transform}
+#left .item{left:23%;width:min(36vw,520px)}
+#right .item{left:77%;width:min(30vw,420px);display:grid;gap:14px;justify-items:start}
+
+/* App icon preview frame */
+.visual{width:min(26vw,340px);aspect-ratio:1;margin-inline:auto;border-radius:14px;corner-shape:squircle;display:grid;place-items:center;
+  border:1px solid #ffffff1f;overflow:hidden;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--c) 30%,#111),#111)}
+.visual img{width:62%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 18px 34px rgba(0,0,0,.5));user-select:none}
+
+.ver{font-size:.82rem;color:var(--muted);letter-spacing:.02em}
+p{color:var(--muted);font-size:.98rem}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#111;background:var(--c,var(--light));
+  padding:10px 20px;border-radius:5px;corner-shape:squircle;text-decoration:none;font-weight:500;font-size:.92rem;
+  transition:translate .2s ease,opacity .2s ease,border-color .2s ease}
+.btn:hover{translate:0 -2px}
+.btn:active{scale:.97}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.btn.ghost{background:none;color:var(--light);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--light)}
+.btn.icon{padding:10px;line-height:0}
+.btn.icon svg{width:20px;height:20px;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+
+/* Subtle slide progress dots on the right edge */
+.dots{position:fixed;right:20px;top:50%;translate:0 -50%;z-index:4;display:grid;gap:10px}
+.dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#ffffff30;cursor:pointer;transition:transform .25s ease,background-color .25s ease}
+.dots button.on{background:var(--dot-c,var(--light));transform:scale(1.45)}
+.dots button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* Subtle switcher link to the Timeline view */
+.view-switch{position:fixed;top:18px;right:18px;z-index:4;color:var(--muted);font-size:.82rem;font-weight:500;text-decoration:none;
+  padding:5px 12px;border:1px solid var(--line);border-radius:4px;corner-shape:squircle;background:rgba(15,15,15,.6);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:color .2s ease,border-color .2s ease}
+.view-switch:hover{color:var(--light);border-color:var(--light)}
+.view-switch:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* Mobile: keep the exact diagonal split matching the Z logo, text pinned away from the seam */
+@media (max-width:760px){
+  #left .item{left:22px;top:21%;translate:0 -50%;width:min(72vw,300px);text-align:left}
+  #right .item{left:auto;right:28px;top:78%;translate:0 -50%;width:min(72vw,300px);gap:8px;text-align:right;justify-items:end}
+  #right .row{justify-content:flex-end}
+  .visual{width:min(44vw,200px);margin-inline:0}
+  .logo-half{height:11vh}
+  h2{font-size:clamp(1.45rem,6vw,1.85rem)}
+  p{font-size:.9rem;line-height:1.45}
+  .dots{right:10px;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){.btn,.dots button,#cue{transition:none;animation:none}#left .logo-half,#right .logo-half{animation:none}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main>
+  <div class="half" id="left">
+    <svg class="logo-half" viewBox="0 0 27.857 37.696" aria-hidden="true">
+      <path fill="#d6d6d6" d="M9.351 32.349 17.606 22.618 27.442 37.696H0L18.506 5.347 11.524 13.194 3.027 0H27.857Z"/>
+      <path fill="#e4e4e4" d="M27.857 0 0 37.696 18.506 5.347 11.524 13.194 3.027 0Z"/>
+    </svg>
+  </div>
+  <div class="half" id="right">
+    <svg class="logo-half" viewBox="0 0 27.857 37.696" role="img" aria-label="ZenGs">
+      <path fill="#d6d6d6" d="M9.351 32.349 17.606 22.618 27.442 37.696H0L18.506 5.347 11.524 13.194 3.027 0H27.857Z"/>
+      <path fill="#e4e4e4" d="M27.857 0 0 37.696 18.506 5.347 11.524 13.194 3.027 0Z"/>
+    </svg>
+  </div>
+</main>
+<div id="cue" aria-hidden="true">Scroll</div>
+<a class="view-switch" href="./index.html">Timeline</a>
+<nav class="dots" id="dots" aria-label="Slides"></nav>
+<div id="space"></div>
+
+<script>
+const apps = [
+  ['DropItHere', 'v1.3', 'A floating pocket for your Mac. Stage files across Spaces, convert media, and save web videos.', '#6cb8ff', './assets/dropithere-icon.png', 'https://chintaning.github.io/DropItHere/'],
+  ['Peekable', 'v1.3.2', 'Look inside folders and archives (.zip, .tar, .iso, nested) without extracting them.', '#b69cff', './assets/peekable-icon.png'],
+  ['HexIt', 'v1.0.1', 'Brand palettes, live font previews, and a global ⇧⌘C screen colour picker.', '#ff8fab', './assets/hexit-icon.png'],
+  ['ZeroIn', 'v1.0.4', 'Focus timer, Kanban board with custom statuses, and exportable time history.', '#ffc466', './assets/zeroin-icon.png'],
+  ['SortItOut', 'v1.0.0', 'Create project folders from blueprints and sort assets by type locally with undo.', '#6fdcb5', './assets/sortitout-icon.png']
+];
+
+const igIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+
+const slides = [
+  {
+    label: 'Start',
+    c: '#e4e4e4',
+    left: '',
+    right: ''
+  },
+  {
+    label: 'ZenGs',
+    c: '#e4e4e4',
+    left: '<h2>Mac utilities<br>from a creative,<br>for creatives.</h2>',
+    right: '<h2>ZenGs</h2><p>I’m trying to build ZenGs into a graphic and motion studio. Until then, here are the little Mac tools I built along the way.</p>'
+  },
+  ...apps.map(([name, ver, text, c, icon, url]) => ({
+    label: name,
+    c,
+    left: `<div class="visual"><img src="${icon}" alt="${name} app icon" width="512" height="512" loading="lazy"></div>`,
+    right: `<h2 class="app">${name}</h2><span class="ver">${ver} &middot; macOS 14+</span><p>${text}</p><div class="row"><a class="btn" href="https://github.com/chintaning/${name}/releases/latest">Download</a><a class="btn ghost" href="${url || 'https://github.com/chintaning/' + name}">Details</a></div>`
+  })),
+  {
+    label: 'Contact',
+    c: '#e4e4e4',
+    left: '<h2>Found a bug or have a project?</h2>',
+    right: '<p>ZenGs, 2026</p><div class="row"><a class="btn" href="https://github.com/chintaning">Find me on GitHub</a><a class="btn ghost icon" href="https://www.instagram.com/stayzengs" target="_blank" rel="noopener noreferrer" aria-label="ZenGs on Instagram" title="@stayzengs">' + igIcon + '</a></div>'
+  }
+];
+
+const make = side => slides.map(s => {
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.style.setProperty('--c', s.c);
+  el.innerHTML = s[side];
+  document.getElementById(side).append(el);
+  return el;
+});
+const left = make('left'), right = make('right');
+
+const dotsNav = document.getElementById('dots');
+const dots = slides.map((s, n) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('aria-label', s.label);
+  b.title = s.label;
+  b.style.setProperty('--dot-c', s.c);
+  b.addEventListener('click', () => scrollTo({top: n * innerHeight, behavior: still ? 'auto' : 'smooth'}));
+  dotsNav.append(b);
+  return b;
+});
+
+document.getElementById('space').style.height = slides.length * 100 + 'vh';
+
+const cue = document.getElementById('cue');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let current = 0;
+
+function frame() {
+  cue.classList.toggle('hide', scrollY > 40);
+  const raw = Math.min(Math.max(scrollY / innerHeight, 0), slides.length - 1);
+  const i = Math.floor(raw);
+  // Hold each slide still for a moment, then glide to the next
+  const t = Math.min(Math.max((raw - i - 0.2) / 0.6, 0), 1);
+  const target = i + t * t * (3 - 2 * t);
+  current += (target - current) * (still ? 1 : 0.12);
+
+  const active = Math.round(current);
+  dots.forEach((d, n) => d.classList.toggle('on', n === active));
+
+  const distance = innerHeight * 1.15;
+  slides.forEach((_, n) => {
+    const d = current - n;
+    // (0.594, -0.804) is the direction of the logo's diagonal
+    const x = still ? 0 : d * distance * 0.594;
+    const y = still ? 0 : -d * distance * 0.804;
+    left[n].style.transform = `translate(${x}px, ${y}px)`;
+    right[n].style.transform = `translate(${-x}px, ${-y}px)`;
+    const shown = Math.abs(d) < (still ? 0.5 : 1);
+    left[n].style.visibility = right[n].style.visibility = shown ? 'visible' : 'hidden';
+  });
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
