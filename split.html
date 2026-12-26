@@ -76,13 +76,6 @@ p{color:var(--muted);font-size:.98rem}
 .dots button.on{background:var(--dot-c,var(--light));transform:scale(1.45)}
 .dots button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
-/* Subtle switcher link to the Timeline view */
-.view-switch{position:fixed;top:18px;right:18px;z-index:4;color:var(--muted);font-size:.82rem;font-weight:500;text-decoration:none;
-  padding:5px 12px;border:1px solid var(--line);border-radius:4px;corner-shape:squircle;background:rgba(15,15,15,.6);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:color .2s ease,border-color .2s ease}
-.view-switch:hover{color:var(--light);border-color:var(--light)}
-.view-switch:focus-visible{outline:2px solid #fff;outline-offset:3px}
-
 /* Mobile: keep the exact diagonal split matching the Z logo, text pinned away from the seam */
 @media (max-width:760px){
   #left .item{left:22px;top:21%;translate:0 -50%;width:min(72vw,300px);text-align:left}
@@ -114,7 +107,6 @@ p{color:var(--muted);font-size:.98rem}
   </div>
 </main>
 <div id="cue" aria-hidden="true">Scroll</div>
-<a class="view-switch" href="./index.html">Timeline</a>
 <nav class="dots" id="dots" aria-label="Slides"></nav>
 <div id="space"></div>
 
