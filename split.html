@@ -49,11 +49,14 @@ h2.app{font-family:'Young Serif',Georgia,serif;font-weight:400;letter-spacing:-.
 #left .item{left:23%;width:min(36vw,520px)}
 #right .item{left:77%;width:min(30vw,420px);display:grid;gap:14px;justify-items:start}
 
-/* App icon preview frame */
-.visual{width:min(26vw,340px);aspect-ratio:1;margin-inline:auto;border-radius:14px;corner-shape:squircle;display:grid;place-items:center;
-  border:1px solid #ffffff1f;overflow:hidden;
-  background:linear-gradient(145deg,color-mix(in srgb,var(--c) 30%,#111),#111)}
-.visual img{width:62%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 18px 34px rgba(0,0,0,.5));user-select:none}
+/* App icon — floating cleanly with no background box */
+.visual{width:min(24vw,300px);aspect-ratio:1;margin-inline:auto;display:grid;place-items:center}
+.visual img{width:82%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55));user-select:none;
+  animation:icon-hover 3.6s ease-in-out infinite}
+@keyframes icon-hover{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+}
 
 .ver{font-size:.82rem;color:var(--muted);letter-spacing:.02em}
 p{color:var(--muted);font-size:.98rem}
@@ -87,7 +90,7 @@ p{color:var(--muted);font-size:.98rem}
   p{font-size:.9rem;line-height:1.45}
   .dots{right:10px;gap:8px}
 }
-@media (prefers-reduced-motion:reduce){.btn,.dots button,#cue{transition:none;animation:none}#left .logo-half,#right .logo-half{animation:none}}
+@media (prefers-reduced-motion:reduce){.btn,.dots button,#cue{transition:none;animation:none}#left .logo-half,#right .logo-half,.visual img{animation:none}}
 </style>
 </head>
 <body>
